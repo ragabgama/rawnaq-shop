@@ -24,7 +24,7 @@
   var yr = $('yr'); if (yr) yr.textContent = new Date().getFullYear();
 
   /* ===== المنتجات: بتيجي من لوحة التحكم، ولو حصلت مشكلة بنستخدم النسخة اللي في config.js ===== */
-  var MAIN = 'https://ragabgama.github.io/rawnaq/', DROP = 'دروب شيبينج';
+  var MAIN = 'https://rawnaqly.com/', DROP = 'دروب شيبينج';
   var DB = 'https://firestore.googleapis.com/v1/projects/' + S.firebase.projectId + '/databases/(default)/documents';
   var val = function (v) {
     if (!v) return null;
@@ -79,7 +79,7 @@
   function renderGrid(list) {
     $('grid').innerHTML = list.map(function (p) {
       return '<a class="card" href="' + p.page + (location.search ? (p.page.indexOf('?') >= 0 ? '&' : '?') + location.search.slice(1) : '') + '"><div class="im"><img src="' + p.images[0] + '" alt="' + esc(p.name) + '" loading="lazy">' + (p.tag ? '<span class="tag">' + esc(p.tag) + '</span>' : '') + '</div>' +
-        '<div class="b"><h3>' + esc(p.name) + '</h3><p>' + esc(p.short) + '</p><div class="price">' + (p.variants ? 'من ' : '') + fmt(p.price) + ' ج <small>+ الشحن · الدفع عند الاستلام</small></div></div></a>';
+        '<div class="b"><h3>' + esc(p.name) + '</h3><p>' + esc(p.short) + '</p><div class="price">' + (p.variants ? 'من ' : '') + fmt(p.price) + ' ج <small>💵 الدفع عند الاستلام</small></div></div></a>';
     }).join('') || '<div class="box">مفيش منتجات متاحة دلوقتي. <a data-wa="أهلًا" href="' + wa('أهلًا') + '">كلمنا واتساب</a></div>';
   }
 
@@ -87,6 +87,7 @@
   function initProduct(P) {
     document.title = P.name + ' | ' + S.name;
     $('pname').textContent = P.name; $('pshort').textContent = P.short;
+    if ($('crumb')) $('crumb').textContent = P.name;
     var vi = P.variants ? (P.defVar || 0) : -1;
     var V = function () { return vi >= 0 ? P.variants[vi] : null; };
     var price = function () { return V() ? V().price : P.price; };
