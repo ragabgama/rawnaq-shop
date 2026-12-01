@@ -22,6 +22,7 @@
 
   [].forEach.call(document.querySelectorAll('[data-wa]'), function (a) { a.href = wa(a.dataset.wa || 'أهلًا، عندي سؤال'); });
   var yr = $('yr'); if (yr) yr.textContent = new Date().getFullYear();
+  [].forEach.call(document.querySelectorAll('a[data-keepq]'), function (a) { if (location.search) a.href += (a.href.indexOf('?') >= 0 ? '&' : '?') + location.search.slice(1); });
 
   /* ===== المنتجات: بتيجي من لوحة التحكم، ولو حصلت مشكلة بنستخدم النسخة اللي في config.js ===== */
   var MAIN = 'https://rawnaqly.com/', DROP = 'دروب شيبينج';
@@ -208,8 +209,8 @@
   } else if ($('order')) unavailable();
   if ($('grid')) {
     query(['category', DROP]).then(function (list) {
-      renderGrid(list.filter(function (p) { return p.on; }).sort(function (a, b) { return a.order - b.order; }));
-    }).catch(function () { renderGrid(Object.keys(S.products).map(fromCfg)); });
+      renderGrid(list.filter(function (p) { return p.on && p.slug !== 'bride'; }).sort(function (a, b) { return a.order - b.order; }));
+    }).catch(function () { renderGrid(Object.keys(S.products).filter(function (k) { return k !== 'bride'; }).map(fromCfg)); });
   }
 
   /* ===== صفحة الشكر ===== */

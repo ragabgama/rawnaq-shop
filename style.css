@@ -137,3 +137,26 @@ footer .cp{border-top:1px solid rgba(255,255,255,.12);margin-top:16px;padding-to
 .logo .star path{fill:#FFB547}
 .logo .rq{font-family:'Reem Kufi','Cairo',sans-serif;font-weight:700;color:#0E4A52;font-size:26px}
 footer .logo .rq{color:#fff}
+
+/* بنر عرض شنطة العروسة */
+.promo{background:linear-gradient(135deg,#3B0F2E 0%,#7A1F4F 55%,#C2457A 100%);color:#fff}
+.promo .wrap{padding-top:22px;padding-bottom:26px}
+.promo-in{display:grid;gap:18px;color:inherit;text-decoration:none;align-items:center}
+@media(min-width:820px){.promo-in{grid-template-columns:1fr 1.1fr}.promo .wrap{padding-top:40px;padding-bottom:44px}}
+.promo .kk{display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:4px 14px;font-size:13px;font-weight:700}
+.promo h1{margin:12px 0 8px;font-size:32px;line-height:1.25;font-weight:800}
+.promo h1 em{font-style:normal;color:#FFD36E}
+.promo p{margin:0 0 12px;color:#F6DCE8;max-width:460px}
+.promo-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;margin-bottom:14px}
+.promo-price b{font-size:34px;font-weight:800;color:#fff}
+.promo-price s{color:#F0BBD2;font-size:19px;font-weight:700}
+.promo-price em{font-style:normal;background:#FFD36E;color:#5A1238;border-radius:999px;padding:2px 12px;font-weight:800;font-size:14px}
+.promo-btn{max-width:360px;background:#FFB547;color:#3B0F2E;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.promo small{display:block;margin-top:10px;color:#F6DCE8;font-size:13px;font-weight:600}
+.promo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.promo-grid .pt{background:#fff;border-radius:14px;overflow:hidden;position:relative;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center}
+.promo-grid img{width:100%;height:100%;object-fit:cover}
+.promo-grid span{position:absolute;bottom:0;left:0;right:0;background:rgba(59,15,46,.82);color:#fff;font-size:11.5px;font-weight:700;text-align:center;padding:4px 2px}
+.promo-grid .gift{outline:3px solid #FFD36E;outline-offset:-3px}
+.promo-grid .gift span{background:#FFD36E;color:#5A1238}
+@media(min-width:760px){.promo h1{font-size:44px}}
