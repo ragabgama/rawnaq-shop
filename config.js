@@ -3,6 +3,8 @@ window.SHOP = {
   name: 'رونق ستور',
   whatsapp: '201029516690',
   fbPixel: '2433709620769637',
+  // سيرفر رونق اللي بيبعت الطلبات لصفقة أوتوماتيك
+  safkaHook: 'https://rawnaq-orders.ragabgamal600.workers.dev/',
   firebase: { apiKey: 'AIzaSyCYSkZoNkCvrcHaxUHaj4Rb-WnCyLRF0Ss', projectId: 'rawnaq-store-8e40c' },
   // الشحن عن طريق صفقة (قائمة أسعار صفقة)
   shipping: {

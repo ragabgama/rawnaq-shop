@@ -53,7 +53,8 @@
       images: (d.images || []).map(imgUrl).filter(Boolean), video: d.video || '',
       points: lines.filter(function (l) { return /^\s*-\s+/.test(l); }).map(function (l) { return l.replace(/^\s*-\s+/, '').trim(); }).filter(Boolean),
       text: lines.filter(function (l) { return l.trim() && !/^\s*(-|#)/.test(l); }).join(' ').trim(),
-      page: cfgPage(d.slug)
+      page: cfgPage(d.slug),
+      barcodes: Array.isArray(d.safkaBarcodes) ? d.safkaBarcodes : []
     };
   }
   function fromCfg(slug) { var c = S.products[slug]; if (!c) return null; var o = {}; for (var k in c) o[k] = c[k]; o.slug = slug; o.on = true; return o; }
@@ -180,7 +181,17 @@
       var ef = {}; for (var k in fields) ef[k] = enc(fields[k]);
       var order = { id: id, product: P.name + (vn ? ' (' + vn + ')' : ''), page: P.page, qty: qty, price: pr, shipping: sh, total: tot, name: name, phone: phone, gov: gov.value, address: address };
       var base = 'projects/' + S.firebase.projectId + '/databases/(default)/documents', day = cairoDay();
-      function done(state) { order.state = state; store.set('dr_order', order); location.href = 'thanks.html'; }
+      function finish(state) { order.state = state; store.set('dr_order', order); location.href = 'thanks.html'; }
+      // ابعت الطلب لصفقة أوتوماتيك (عن طريق سيرفر رونق)، واستنى 6 ثواني بالكتير
+      function done(state) {
+        if (state !== 'ok' || !(P.barcodes || []).length || !S.safkaHook) return finish(state);
+        var payload = { orderId: id, name: name, phone: phone, gov: gov.value, address: address, note: $('note').value.trim().slice(0, 200), subtotal: sub,
+          items: P.barcodes.map(function (b) { return { barcode: b, qty: qty }; }) };
+        var fin = false, end = function (r) { if (fin) return; fin = true; order.safka = r && r.ok ? (r.serial || 'ok') : 'manual'; finish(state); };
+        setTimeout(function () { end(null); }, 6000);
+        fetch(S.safkaHook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), keepalive: true })
+          .then(function (r) { return r.json(); }).then(end).catch(function () { end(null); });
+      }
       (function attempt(n) {
         var body = { writes: [{ update: { name: base + '/orders/' + phone + '_' + day + '_' + n, fields: ef }, currentDocument: { exists: false }, updateTransforms: [{ fieldPath: 'createdAt', setToServerValue: 'REQUEST_TIME' }] }] };
         fetch('https://firestore.googleapis.com/v1/' + base + ':commit?key=' + S.firebase.apiKey, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
