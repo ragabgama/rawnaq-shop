@@ -71,6 +71,7 @@
         var list = (rows || []).filter(function (x) { return x.document; }).map(function (x) { var d = {}, f = x.document.fields || {}; for (var k in f) d[k] = val(f[k]); d.t = Date.parse(x.document.createTime) || 0; return d; })
           .sort(function (a, b) { return b.t - a.t; });
         if (!list.length) return;
+        $('reviews').hidden = false;
         var avg = list.reduce(function (s, r) { return s + (Number(r.stars) || 0); }, 0) / list.length;
         $('rvsum').innerHTML = '<b>' + avg.toFixed(1) + '</b> ' + stars(Math.round(avg)) + ' <span>من ' + list.length + ' تقييم</span>';
         $('rvlist').innerHTML = list.map(function (r) { var n = Math.max(1, Math.min(5, Number(r.stars) || 5));
@@ -80,7 +81,7 @@
     var sv = 0, sb = $('rvstars').querySelectorAll('button');
     var paint = function () { [].forEach.call(sb, function (b) { b.classList.toggle('on', Number(b.dataset.s) <= sv); }); };
     $('rvstars').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; sv = Number(b.dataset.s); paint(); });
-    if (location.hash === '#review') { $('review').open = true; setTimeout(function () { $('reviews').scrollIntoView(); }, 300); }
+    if (location.hash === '#review') { $('reviews').hidden = false; $('review').open = true; setTimeout(function () { $('reviews').scrollIntoView(); }, 300); }
     var busy = false;
     $('rvf').addEventListener('submit', function (e) {
       e.preventDefault(); if (busy) return;
