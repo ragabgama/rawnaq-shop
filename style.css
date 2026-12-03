@@ -163,3 +163,10 @@ footer .logo .rq{color:#fff}
 .promo-grid .gift{outline:3px solid #FFD36E;outline-offset:-3px}
 .promo-grid .gift span{background:#FFD36E;color:#5A1238}
 @media(min-width:760px){.promo h1{font-size:44px}}
+
+.real .rvids{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:760px;margin:0 auto}
+.real .rv{position:relative;aspect-ratio:9/16;border-radius:16px;overflow:hidden;background:#000}
+.real .rv iframe,.real .rv video{position:absolute;inset:0;width:100%;height:100%;border:0}
+.real .rimgs{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+@media(min-width:760px){.real .rimgs{grid-template-columns:repeat(4,1fr)}}
+.real .rimgs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;background:#f3f3f3}

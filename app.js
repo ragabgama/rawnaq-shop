@@ -54,7 +54,8 @@
       points: lines.filter(function (l) { return /^\s*-\s+/.test(l); }).map(function (l) { return l.replace(/^\s*-\s+/, '').trim(); }).filter(Boolean),
       text: lines.filter(function (l) { return l.trim() && !/^\s*(-|#)/.test(l); }).join(' ').trim(),
       page: cfgPage(d.slug),
-      barcodes: Array.isArray(d.safkaBarcodes) ? d.safkaBarcodes : []
+      barcodes: Array.isArray(d.safkaBarcodes) ? d.safkaBarcodes : [],
+      realVideos: Array.isArray(d.realVideos) ? d.realVideos : [], realImages: (d.realImages || []).map(imgUrl).filter(Boolean)
     };
   }
   function fromCfg(slug) { var c = S.products[slug]; if (!c) return null; var o = {}; for (var k in c) o[k] = c[k]; o.slug = slug; o.on = true; return o; }
@@ -96,6 +97,11 @@
     if (P.variants) $('pprice').innerHTML = P.variants.map(function (v) { return '<span style="display:inline-block;margin-inline-end:14px">' + esc(v.name) + ' <b>' + fmt(v.price) + ' ج</b></span>'; }).join(''); else $('pprice').textContent = fmt(P.price) + ' ج';
     if (P.was) $('pprice').innerHTML += ' <s style="color:var(--muted);font-size:18px;font-weight:600">' + fmt(P.was) + ' ج</s>';
     if (P.market) { $('pmkt').hidden = false; $('pmkt').innerHTML = 'نفس الكمبروسر بيتباع في السوق بـ ' + fmt(P.market) + ' ج، <b>وعندنا بـ ' + fmt(P.price) + ' ج</b>'; }
+    if ($('real') && ((P.realVideos || []).length || (P.realImages || []).length)) {
+      $('real').hidden = false;
+      $('rvids').innerHTML = (P.realVideos || []).map(function (v) { var m = /^[A-Za-z0-9_-]{20,}$/.test(v) ? v : ((/\/d\/([A-Za-z0-9_-]+)/.exec(v) || [])[1] || ''); return m ? '<div class="rv"><iframe src="https://drive.google.com/file/d/' + m + '/preview" allow="autoplay" loading="lazy" allowfullscreen></iframe></div>' : (/^https:\/\//.test(v) ? '<div class="rv"><video src="' + esc(v) + '" controls playsinline preload="metadata"></video></div>' : ''); }).join('');
+      $('rimgs').innerHTML = (P.realImages || []).map(function (i) { return '<img src="' + esc(i) + '" alt="' + esc(P.name) + '" loading="lazy">'; }).join('');
+    }
     $('pts').innerHTML = (P.points || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
     if (P.text) $('pts').insertAdjacentHTML('afterend', '<p class="short">' + esc(P.text) + '</p>');
     var vn0 = document.querySelector('.vidnote'); if (vn0 && !P.video) vn0.hidden = true;
