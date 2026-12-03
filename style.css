@@ -170,3 +170,26 @@ footer .logo .rq{color:#fff}
 .real .rimgs{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
 @media(min-width:760px){.real .rimgs{grid-template-columns:repeat(4,1fr)}}
 .real .rimgs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;background:#f3f3f3}
+
+.revs .rvsum{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:15px}
+.revs .rvsum b{font-size:28px;font-weight:900}
+.revs .rvsum span:last-child{color:var(--muted)}
+.revs .st{color:#E8A400;letter-spacing:1px;font-size:16px}
+.revs .st i{font-style:normal;color:#D9D9D9}
+.revs .rvlist{display:grid;gap:10px}
+@media(min-width:760px){.revs .rvlist{grid-template-columns:1fr 1fr}}
+.revs .rv1{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.revs .rvh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.revs .rvh small{color:var(--muted)}
+.revs .rvh .st{margin-inline-start:auto}
+.revs .rv1 p{margin:6px 0 0;font-size:14px}
+.revs .rvempty{color:var(--muted);margin:0}
+.revs .rvform{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.revs .rvform summary{font-weight:800;cursor:pointer}
+.revs .rvform form{display:grid;gap:10px;margin-top:12px}
+.revs .rvform input,.revs .rvform select,.revs .rvform textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.revs .rvstars{display:flex;gap:4px;direction:ltr;justify-content:flex-end}
+.revs .rvstars button{font-size:32px;line-height:1;background:none;border:0;color:#D9D9D9;cursor:pointer;padding:0 2px}
+.revs .rvstars button.on{color:#E8A400}
+.revs .rvnote{color:var(--muted);font-size:12px;margin:0;text-align:center}
+.revs .rvok{margin:0;font-weight:700;color:#0E7A3E}

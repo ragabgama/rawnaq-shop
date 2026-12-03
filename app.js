@@ -58,6 +58,44 @@
       realVideos: Array.isArray(d.realVideos) ? d.realVideos : [], realImages: (d.realImages || []).map(imgUrl).filter(Boolean)
     };
   }
+
+  function initReviews(P) {
+    if (!$('reviews')) return;
+    var stars = function (n) { return '<span class="st">' + '★'.repeat(n) + '<i>' + '★'.repeat(5 - n) + '</i></span>'; };
+    fetch(DB + ':runQuery?key=' + S.firebase.apiKey, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'reviews' }], where: { compositeFilter: { op: 'AND', filters: [
+        { fieldFilter: { field: { fieldPath: 'slug' }, op: 'EQUAL', value: { stringValue: P.slug } } },
+        { fieldFilter: { field: { fieldPath: 'approved' }, op: 'EQUAL', value: { booleanValue: true } } }] } }, limit: 60 } }) })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        var list = (rows || []).filter(function (x) { return x.document; }).map(function (x) { var d = {}, f = x.document.fields || {}; for (var k in f) d[k] = val(f[k]); d.t = Date.parse(x.document.createTime) || 0; return d; })
+          .sort(function (a, b) { return b.t - a.t; });
+        if (!list.length) return;
+        var avg = list.reduce(function (s, r) { return s + (Number(r.stars) || 0); }, 0) / list.length;
+        $('rvsum').innerHTML = '<b>' + avg.toFixed(1) + '</b> ' + stars(Math.round(avg)) + ' <span>من ' + list.length + ' تقييم</span>';
+        $('rvlist').innerHTML = list.map(function (r) { var n = Math.max(1, Math.min(5, Number(r.stars) || 5));
+          return '<div class="rv1"><div class="rvh"><b>' + esc(r.name) + '</b>' + (r.gov ? '<small>' + esc(r.gov) + '</small>' : '') + stars(n) + '</div><p>' + esc(r.text) + '</p></div>'; }).join('');
+      }).catch(function () {});
+    var g = $('rvgov'); (S.govs || []).forEach(function (x) { var o = document.createElement('option'); o.value = o.textContent = x; g.appendChild(o); });
+    var sv = 0, sb = $('rvstars').querySelectorAll('button');
+    var paint = function () { [].forEach.call(sb, function (b) { b.classList.toggle('on', Number(b.dataset.s) <= sv); }); };
+    $('rvstars').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; sv = Number(b.dataset.s); paint(); });
+    if (location.hash === '#review') { $('review').open = true; setTimeout(function () { $('reviews').scrollIntoView(); }, 300); }
+    var busy = false;
+    $('rvf').addEventListener('submit', function (e) {
+      e.preventDefault(); if (busy) return;
+      var m = $('rvmsg'), name = $('rvname').value.trim().replace(/\s+/g, ' '), text = $('rvtext').value.trim();
+      var err = !sv ? 'اختار عدد النجوم' : name.length < 2 ? 'اكتب اسمك' : text.length < 5 ? 'اكتب رأيك في كلمتين على الأقل' : '';
+      if (err) { m.textContent = err; m.style.display = 'block'; return; }
+      busy = true; $('rvgo').disabled = true; m.style.display = 'none';
+      var base = 'projects/' + S.firebase.projectId + '/databases/(default)/documents', id = 'R' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      var body = { writes: [{ update: { name: base + '/reviews/' + id, fields: { slug: { stringValue: P.slug }, name: { stringValue: name.slice(0, 40) }, gov: { stringValue: g.value }, stars: { integerValue: String(sv) }, text: { stringValue: text.slice(0, 500) }, approved: { booleanValue: false } } },
+        currentDocument: { exists: false }, updateTransforms: [{ fieldPath: 'createdAt', setToServerValue: 'REQUEST_TIME' }] }] };
+      fetch('https://firestore.googleapis.com/v1/' + base + ':commit?key=' + S.firebase.apiKey, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); $('rvf').innerHTML = '<p class="rvok">شكرًا ليك 💛 تقييمك وصلنا وهيظهر بعد المراجعة.</p>'; })
+        .catch(function () { busy = false; $('rvgo').disabled = false; m.textContent = 'حصلت مشكلة، جرّب تاني.'; m.style.display = 'block'; });
+    });
+  }
   function fromCfg(slug) { var c = S.products[slug]; if (!c) return null; var o = {}; for (var k in c) o[k] = c[k]; o.slug = slug; o.on = true; return o; }
   function query(where) {
     var ctl = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (ctl) ctl.abort(); }, 6000);
@@ -221,7 +259,7 @@
   if ($('order') && key) {
     query(['slug', key]).then(function (list) {
       var P = list[0];
-      if (P && P.on) initProduct(P); else unavailable();
+      if (P && P.on) { initProduct(P); initReviews(P); } else unavailable();
     }).catch(function () { var P = fromCfg(key); if (P) initProduct(P); else unavailable(); });
   } else if ($('order')) unavailable();
   if ($('grid')) {
