@@ -45,7 +45,7 @@
     var multi = vs.length > 1 || !!(vs[0].name || '').trim();
     var lines = String(d.description || '').split(/\r?\n/);
     return {
-      id: d.id, slug: d.slug, on: d.shopOn === true, order: Number(d.order) || 0, name: d.name || '', short: d.short || '', tag: d.tag || '',
+      id: d.id, slug: d.slug, on: d.shopOn === true, hidden: d.hidden === true, order: Number(d.order) || 0, name: d.name || '', short: d.short || '', tag: d.tag || '',
       price: Math.min.apply(null, vs.map(function (v) { return Number(v.price); })),
       was: !multi && Number(vs[0].was) > Number(vs[0].price) ? Number(vs[0].was) : 0,
       variants: multi ? vs.map(function (v) { return { name: (v.name || '').trim(), price: Number(v.price), note: Number(v.was) > Number(v.price) ? 'توفّر ' + fmt(v.was - v.price) + ' ج' : '' }; }) : null,
@@ -220,7 +220,7 @@
   } else if ($('order')) unavailable();
   if ($('grid')) {
     query(['category', DROP]).then(function (list) {
-      renderGrid(list.filter(function (p) { return p.on && p.slug !== 'bride'; }).sort(function (a, b) { return a.order - b.order; }));
+      renderGrid(list.filter(function (p) { return p.on && !p.hidden && p.slug !== 'bride'; }).sort(function (a, b) { return a.order - b.order; }));
     }).catch(function () { renderGrid(Object.keys(S.products).filter(function (k) { return k !== 'bride'; }).map(fromCfg)); });
   }
 
