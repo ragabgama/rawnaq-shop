@@ -285,6 +285,7 @@
     var txt = 'طلب جديد ' + o.id + '\n' + o.product + ' × ' + o.qty + '\nالإجمالي: ' + fmt(o.total) + ' ج (عند الاستلام)\nالاسم: ' + o.name + '\nالموبايل: ' + o.phone + '\nالعنوان: ' + o.gov + '، ' + o.address;
     $('waSend').href = wa(txt);
     if (o.state !== 'ok') { $('offline').hidden = false; $('waOff').href = wa(txt); }
+    if (o.state === 'ok' && o.safka === 'manual') { $('safkaOffline').hidden = false; $('waSafka').href = wa(txt); }
     var fired = store.get('dr_fired') || [];
     if (o.state === 'ok' && fired.indexOf(o.id) < 0) { track('Purchase', { value: o.total, currency: 'EGP', num_items: o.qty, content_type: 'product' }, o.id); fired.push(o.id); store.set('dr_fired', fired.slice(-20)); }
   }
