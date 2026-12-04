@@ -157,10 +157,10 @@
     function show(k) {
       var m = media[k];
       var yt = m.v && /(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([\w-]{6,})/.exec(m.v);
-      $('main').innerHTML = yt ? '<iframe src="https://www.youtube.com/embed/' + yt[1] + '?playsinline=1" style="width:100%;height:100%;border:0" allow="autoplay; encrypted-media" allowfullscreen></iframe>' : m.v ? '<video src="' + m.v + '" poster="' + P.images[0] + '" controls playsinline muted autoplay loop preload="metadata"></video>' : '<img src="' + m.i + '" alt="' + esc(P.name) + '">';
+      $('main').innerHTML = yt ? '<iframe loading="lazy" title="فيديو ' + esc(P.name) + '" src="https://www.youtube.com/embed/' + yt[1] + '?playsinline=1" style="width:100%;height:100%;border:0" allow="encrypted-media" allowfullscreen></iframe>' : m.v ? '<video src="' + esc(m.v) + '" poster="' + esc(P.images[0] || '') + '" controls playsinline preload="none"></video>' : '<img src="' + esc(m.i) + '" alt="' + esc(P.name) + '" fetchpriority="high" decoding="async">';
       [].forEach.call($('thumbs').children, function (b, j) { b.classList.toggle('on', j === k); });
     }
-    $('thumbs').innerHTML = media.map(function (m, k) { return '<button type="button" data-k="' + k + '" aria-label="' + (m.v ? 'فيديو' : 'صورة ' + k) + '"><img src="' + (m.v ? P.images[0] : m.i) + '" alt="">' + (m.v ? '<span class="play">▶</span>' : '') + '</button>'; }).join('');
+    $('thumbs').innerHTML = media.map(function (m, k) { return '<button type="button" data-k="' + k + '" aria-label="' + (m.v ? 'فيديو' : 'صورة ' + k) + '"><img src="' + esc(m.v ? P.images[0] : m.i) + '" alt="" loading="lazy" decoding="async">' + (m.v ? '<span class="play">▶</span>' : '') + '</button>'; }).join('');
     $('thumbs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) show(Number(b.dataset.k)); });
     show(0);
     track('ViewContent', { content_ids: [P.id], content_type: 'product', value: price(), currency: 'EGP' });
