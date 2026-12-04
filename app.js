@@ -229,7 +229,8 @@
       function finish(state) { order.state = state; store.set('dr_order', order); location.href = 'thanks.html'; }
       // ابعت الطلب لصفقة أوتوماتيك (عن طريق سيرفر رونق)، واستنى 6 ثواني بالكتير
       function done(state) {
-        if (state !== 'ok' || !(P.barcodes || []).length || !S.safkaHook) return finish(state);
+        if (state !== 'ok') return finish(state);
+        if (!(P.barcodes || []).length || !S.safkaHook) { order.safka = 'manual'; return finish(state); }
         var payload = { orderId: id, name: name, phone: phone, gov: gov.value, address: address, note: $('note').value.trim().slice(0, 200), subtotal: sub,
           items: P.barcodes.map(function (b) { return { barcode: b, qty: qty }; }) };
         var fin = false, end = function (r) { if (fin) return; fin = true; order.safka = r && r.ok ? (r.serial || 'ok') : 'manual'; finish(state); };
