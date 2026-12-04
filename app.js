@@ -157,12 +157,18 @@
     function show(k) {
       var m = media[k];
       var yt = m.v && /(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([\w-]{6,})/.exec(m.v);
-      $('main').innerHTML = yt ? '<iframe loading="lazy" title="فيديو ' + esc(P.name) + '" src="https://www.youtube.com/embed/' + yt[1] + '?playsinline=1" style="width:100%;height:100%;border:0" allow="encrypted-media" allowfullscreen></iframe>' : m.v ? '<video src="' + esc(m.v) + '" poster="' + esc(P.images[0] || '') + '" controls playsinline preload="none"></video>' : '<img src="' + esc(m.i) + '" alt="' + esc(P.name) + '" fetchpriority="high" decoding="async">';
+      $('main').innerHTML = m.v ? '<button type="button" class="video-cover" data-play-video="' + k + '" aria-label="شغّل فيديو ' + esc(P.name) + '"><img src="' + esc(P.images[0] || '') + '" alt="" fetchpriority="high" decoding="async"><span class="play">▶</span></button>' : '<img src="' + esc(m.i) + '" alt="' + esc(P.name) + '" fetchpriority="high" decoding="async">';
       [].forEach.call($('thumbs').children, function (b, j) { b.classList.toggle('on', j === k); });
     }
     $('thumbs').innerHTML = media.map(function (m, k) { return '<button type="button" data-k="' + k + '" aria-label="' + (m.v ? 'فيديو' : 'صورة ' + k) + '"><img src="' + esc(m.v ? P.images[0] : m.i) + '" alt="" loading="lazy" decoding="async">' + (m.v ? '<span class="play">▶</span>' : '') + '</button>'; }).join('');
     $('thumbs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) show(Number(b.dataset.k)); });
     show(0);
+    $('main').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-play-video]'); if (!b) return;
+      var url = media[Number(b.dataset.playVideo)].v, yt = /(?:youtu\\.be\\/|youtube\\.com\\/(?:watch\\?v=|shorts\\/|embed\\/))([\\w-]{6,})/.exec(url);
+      if (yt) { $('main').innerHTML = '<iframe title="فيديو ' + esc(P.name) + '" src="https://www.youtube.com/embed/' + yt[1] + '?playsinline=1&autoplay=1" style="width:100%;height:100%;border:0" allow="autoplay; encrypted-media" allowfullscreen></iframe>'; return; }
+      var video = document.createElement('video'); video.src = url; video.poster = P.images[0] || ''; video.controls = true; video.playsInline = true; video.preload = 'auto'; $('main').replaceChildren(video); video.play().catch(function () {});
+    });
     track('ViewContent', { content_ids: [P.id], content_type: 'product', value: price(), currency: 'EGP' });
     if (P.variants && $('vars')) {
       $('vars').innerHTML = P.variants.map(function (v, k) { return '<button type="button" class="var" data-k="' + k + '"><b>' + esc(v.name) + '</b><span>' + fmt(v.price) + ' ج</span>' + (v.note ? '<em>' + esc(v.note) + '</em>' : '') + '</button>'; }).join('');
